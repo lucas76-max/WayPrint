@@ -1,7 +1,13 @@
 package dev.wayprint.client.print
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.Typeface
 import java.io.ByteArrayOutputStream
 import java.util.UUID
 import kotlin.math.roundToInt
@@ -24,6 +30,7 @@ object PrinterProtocol {
     private val CMD_FEED = byteArrayOf(0x0A, 0x0A, 0x0A, 0x0A)
 
     val CMD_STATUS = byteArrayOf(0x1E, 0x47, 0x03)
+    val CMD_PAPER = byteArrayOf(0x1D, 0x67, 0x53)
     val CMD_SN = byteArrayOf(0x1D, 0x67, 0x39)
 
     data class Raster(
@@ -33,11 +40,20 @@ object PrinterProtocol {
         val preview: Bitmap,
     )
 
-    fun render(source: Bitmap, widthDots: Int): Raster {
-        val width = (widthDots.coerceIn(64, 1664) / 8) * 8
-        val height = maxOf(1, (source.height.toFloat() * width / source.width).roundToInt())
+    data class Adjust(
+        val rotation: Int = 0,
+        val brightness: Int = 0,
+        val contrast: Int = 0,
+        val invert: Boolean = false,
+        val threshold: Int? = null,
+    )
 
-        val scaled = Bitmap.createScaledBitmap(source, width, height, true)
+    fun render(source: Bitmap, widthDots: Int, adjust: Adjust = Adjust()): Raster {
+        val prepared = applyAdjustments(source, adjust)
+        val width = (widthDots.coerceIn(64, 1664) / 8) * 8
+        val height = maxOf(1, (prepared.height.toFloat() * width / prepared.width).roundToInt())
+
+        val scaled = Bitmap.createScaledBitmap(prepared, width, height, true)
         val pixels = IntArray(width * height)
         scaled.getPixels(pixels, 0, width, 0, 0, width, height)
 
@@ -57,20 +73,30 @@ object PrinterProtocol {
         }
 
         val dots = Array(width) { IntArray(height) }
-        for (x in 0 until width) {
-            val column = gray[x]
-            for (y in 0 until height) {
-                val old = column[y]
-                val dot = if (old > 127) 0 else 1
-                val err = old - if (dot == 0) 255 else 0
-                dots[x][y] = dot
-                if (x + 1 < width) {
-                    val next = gray[x + 1]
-                    if (y > 0) next[y - 1] = clamp(next[y - 1] + err * 3 / 16)
-                    next[y] = clamp(next[y] + err * 5 / 16)
-                    if (y + 1 < height) {
-                        next[y + 1] = clamp(next[y + 1] + err * 7 / 16)
-                        next[y + 1] = clamp(next[y + 1] + err / 16)
+        val cut = adjust.threshold
+        if (cut != null) {
+            for (x in 0 until width) {
+                val column = gray[x]
+                for (y in 0 until height) {
+                    dots[x][y] = if (column[y] > cut) 0 else 1
+                }
+            }
+        } else {
+            for (x in 0 until width) {
+                val column = gray[x]
+                for (y in 0 until height) {
+                    val old = column[y]
+                    val dot = if (old > 127) 0 else 1
+                    val err = old - if (dot == 0) 255 else 0
+                    dots[x][y] = dot
+                    if (x + 1 < width) {
+                        val next = gray[x + 1]
+                        if (y > 0) next[y - 1] = clamp(next[y - 1] + err * 3 / 16)
+                        next[y] = clamp(next[y] + err * 5 / 16)
+                        if (y + 1 < height) {
+                            next[y + 1] = clamp(next[y + 1] + err * 7 / 16)
+                            next[y + 1] = clamp(next[y + 1] + err / 16)
+                        }
                     }
                 }
             }
@@ -101,6 +127,52 @@ object PrinterProtocol {
         return Raster(out, width, height, preview(dots, width, height))
     }
 
+    /** Page de contrôle : bordure, titre, gris et diagonale. */
+    fun testPage(widthDots: Int): Bitmap {
+        val width = (widthDots.coerceIn(64, 1664) / 8) * 8
+        val height = (width * 1.15f).toInt()
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(Color.WHITE)
+
+        val border = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.BLACK
+            style = Paint.Style.STROKE
+            strokeWidth = width / 128f
+        }
+        canvas.drawRect(width * 0.03f, width * 0.03f, width * 0.97f, height - width * 0.03f, border)
+
+        val title = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.BLACK
+            textSize = width / 15f
+            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        }
+        canvas.drawText("WayPrint", width * 0.08f, height * 0.17f, title)
+
+        val body = Paint(title).apply {
+            textSize = width / 28f
+            typeface = Typeface.SANS_SERIF
+        }
+        canvas.drawText("Test page", width * 0.08f, height * 0.25f, body)
+        canvas.drawText("If you can read this, the link works.", width * 0.08f, height * 0.32f, body)
+
+        val cell = width * 0.12f
+        var x = width * 0.08f
+        val y = height * 0.43f
+        for (value in intArrayOf(0, 64, 128, 192, 255)) {
+            val paint = Paint().apply { color = Color.rgb(value, value, value) }
+            canvas.drawRect(x, y, x + cell, y + cell, paint)
+            x += cell * 1.1f
+        }
+
+        val line = Paint().apply {
+            color = Color.BLACK
+            strokeWidth = width / 160f
+        }
+        canvas.drawLine(width * 0.08f, height * 0.78f, width * 0.92f, height * 0.9f, line)
+        return bitmap
+    }
+
     fun buildJob(raster: Raster, density: Int, copies: Int): ByteArray {
         val output = ByteArrayOutputStream()
         output.write(CMD_DENSITY)
@@ -111,6 +183,46 @@ object PrinterProtocol {
             output.write(CMD_FEED)
         }
         return output.toByteArray()
+    }
+
+    private fun applyAdjustments(source: Bitmap, adjust: Adjust): Bitmap {
+        var bitmap = source
+        if (adjust.rotation % 360 != 0) {
+            val matrix = Matrix().apply { postRotate((adjust.rotation % 360).toFloat()) }
+            bitmap = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+        }
+        if (adjust.brightness != 0 || adjust.contrast != 0 || adjust.invert) {
+            val scale = 1f + adjust.contrast.coerceIn(-100, 100) / 100f
+            val translate = 128f * (1f - scale) + adjust.brightness.coerceIn(-100, 100) * 2.55f
+            val matrix = ColorMatrix(
+                floatArrayOf(
+                    scale, 0f, 0f, 0f, translate,
+                    0f, scale, 0f, 0f, translate,
+                    0f, 0f, scale, 0f, translate,
+                    0f, 0f, 0f, 1f, 0f,
+                )
+            )
+            if (adjust.invert) {
+                matrix.postConcat(
+                    ColorMatrix(
+                        floatArrayOf(
+                            -1f, 0f, 0f, 0f, 255f,
+                            0f, -1f, 0f, 0f, 255f,
+                            0f, 0f, -1f, 0f, 255f,
+                            0f, 0f, 0f, 1f, 0f,
+                        )
+                    )
+                )
+            }
+            val adjusted = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(adjusted)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                colorFilter = ColorMatrixColorFilter(matrix)
+            }
+            canvas.drawBitmap(bitmap, 0f, 0f, paint)
+            bitmap = adjusted
+        }
+        return bitmap
     }
 
     private fun clamp(value: Int): Int = value.coerceIn(0, 255)

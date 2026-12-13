@@ -5,11 +5,11 @@ import android.bluetooth.BluetoothSocket
 import java.io.IOException
 
 /** Bluetooth Classic SPP connection to a WalkPrint printer. */
-class PrinterConnection(private val device: BluetoothDevice) {
+class PrinterConnection(private val device: BluetoothDevice) : PrinterLink {
 
     private var socket: BluetoothSocket? = null
 
-    val isOpen: Boolean
+    override val isOpen: Boolean
         get() = socket?.isConnected == true
 
     fun connect() {
@@ -23,7 +23,7 @@ class PrinterConnection(private val device: BluetoothDevice) {
     }
 
     /** The printer accepts blocks of 500 bytes, like the official app. */
-    fun write(data: ByteArray) {
+    override fun write(data: ByteArray) {
         val output = socket?.outputStream ?: throw IOException("Printer is not connected")
         var offset = 0
         while (offset < data.size) {
@@ -38,7 +38,7 @@ class PrinterConnection(private val device: BluetoothDevice) {
      * Sends each command and returns the printer answers, or null.
      * BluetoothSocket has no read timeout, so wait for buffered bytes.
      */
-    fun query(vararg commands: ByteArray): String? {
+    override fun query(vararg commands: ByteArray): String? {
         val active = socket ?: return null
         val answers = StringBuilder()
         for (command in commands) {
@@ -67,7 +67,7 @@ class PrinterConnection(private val device: BluetoothDevice) {
         return answers.toString().ifBlank { null }
     }
 
-    fun close() {
+    override fun close() {
         runCatching { socket?.close() }
         socket = null
     }

@@ -2,69 +2,136 @@
 
 **An Android client for WalkPrint thermal printers.**
 
-WayPrint prints images and photos from your phone without the official app.
-It talks to the printer over Bluetooth Classic SPP, using the same raster
-commands as WalkPrint (YHK) firmware.
+WayPrint prints images, PDF documents and formatted text from your phone
+without the official app. It speaks Bluetooth Classic SPP (with a Bluetooth LE
+fallback) and sends the same raster commands as WalkPrint (YHK) firmware.
 
-The interface is built with **Material 3 Expressive** and **Material You**.
-On Android 12 and later the colours come from your wallpaper.
+The interface uses **Material 3 Expressive** and **Material You**: on Android 12
+and later, the colours come from your wallpaper. English and French are
+included.
 
 ## Features
 
-- **Printer discovery**: lists paired devices and scans for nearby printers.
-- **One-tap connection**: opens the serial port and reads the printer status.
-- **Image picker**: choose any picture with the Android photo picker.
-- **1-bit preview**: shows exactly the dots that will be printed.
+- **Printer discovery**: paired devices and nearby Bluetooth printers.
+- **Connection**: serial port, status query, and a BLE fallback if SPP fails.
+- **Images**: photo picker, 1-bit preview, and adjustments: rotation,
+  brightness, contrast, colour inversion and a fixed threshold.
+- **PDF documents**: every page is rendered and printed in order, with page
+  progress on screen.
+- **Text**: bold, italic, left/center/right alignment, three font families
+  and a size slider.
+- **AI (optional)**: rephrase text with any OpenAI-compatible chat endpoint.
+  The base URL, model and key are set by the user on the phone.
 - **Paper widths**: 58 mm (384 dots), 80 mm (576 dots) and A4 (1664 dots).
-- **Print density**: 0 to 30, with a default of 15.
-- **Several copies** in one job.
-- **No network access**: the app only uses Bluetooth.
+- **Presets**: density and copies are saved for each paper width.
+- **History**: the last 12 prints, with one-tap reprint.
+- **Printer status**: battery estimate, paper, temperature, serial number and
+  clear error names (cover open, too hot, no paper).
+- **Test page**: checks the link, density and paper feed.
+- **Share sheet**: send an image or a PDF from any app to WayPrint.
+- **In-app updates**: a banner at the bottom offers each new GitHub release,
+  downloads the APK in the app and opens the system installer.
 
-## Screens
+## Install
 
-The home screen has three parts:
+Download the APK from [Releases](https://github.com/lucas76-max/WayPrint/releases)
+or build it yourself.
 
-1. **Printer**: connection state, the device list, and a search button.
-2. **Image**: the dithered preview, the file name, and the paper width.
-3. **Print**: a summary of the density and copies, then the print button.
+## Use
 
-Print settings open in a bottom sheet from the top bar or the "Adjust" button.
+1. Turn the printer on and put it in pairing mode.
+2. Tap **Search for printer** and allow the Bluetooth permissions.
+3. Tap your printer. The first connection may ask for PIN `0000`.
+4. Open an image or a PDF, or write text.
+5. Choose the paper width, density and copies.
+6. Tap **Print**. Use **Print test page** to check the printer first.
+
+The app remembers the last printer and reconnects at the next start.
+
+### Text and AI
+
+The **Text** button opens an editor. Pick bold, italic, alignment, font and
+size, then print. Long text continues on the paper as one tall page.
+
+To use AI, open **Settings → AI** and fill in:
+
+- **Base URL**, for example `https://api.openai.com/v1`
+- **API key**
+- **Model**, for example `gpt-4o-mini`
+
+The key is stored in the app's private preferences and is sent only to the
+endpoint you choose.
+
+### Updates
+
+At start, WayPrint reads the latest release from GitHub. If the version is
+newer, a banner appears at the bottom. **Download** fetches the APK, then
+**Install** opens the installer. Android asks you to allow installs from
+WayPrint the first time.
+
+The APK must be signed with the same key as the installed app. Keep your
+keystore safe.
 
 ## Build
 
 Requirements:
 
-- Android Studio with Android SDK 37
+- Android Studio with Android SDK 37.2
 - JDK 17 or newer
-
-From a terminal:
 
 ```bash
 ./gradlew assembleDebug
 ```
 
 The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
-Install it with:
+
+## Release signing
+
+Create a keystore once:
 
 ```bash
-adb install app/build/outputs/apk/debug/app-debug.apk
+keytool -genkeypair -keystore wayprint-release.jks -alias wayprint \
+  -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-Or open the project in Android Studio and press Run.
+Create `keystore.properties` in the project root (it is git-ignored):
 
-## Use
+```properties
+storeFile=../wayprint-release.jks
+storePassword=...
+keyAlias=wayprint
+keyPassword=...
+```
 
-1. Turn the printer on and put it in pairing mode.
-2. Open WayPrint and tap **Search for printer**.
-3. Allow the Bluetooth permissions. On Android 11 and older, allow location
-   too: Android needs it for Bluetooth scanning.
-4. Tap your printer in the list. The first connection may ask for the PIN
-   `0000`.
-5. Choose an image.
-6. Pick the paper width, the density and the copies.
-7. Tap **Print**.
+Then run:
 
-The app remembers the last printer and connects to it at the next start.
+```bash
+./gradlew assembleRelease
+```
+
+The signed APK is in `app/build/outputs/apk/release/`.
+
+## Continuous integration
+
+`.github/workflows/android.yml` builds a debug APK on each push and pull
+request. On a `v*` tag it builds the release APK and publishes a GitHub
+release, which feeds the in-app updater.
+
+For signed CI builds, add these repository secrets:
+
+| Secret | Value |
+| --- | --- |
+| `KEYSTORE_BASE64` | `base64 -w0 wayprint-release.jks` |
+| `STORE_PASSWORD` | keystore password |
+| `KEY_ALIAS` | `wayprint` |
+| `KEY_PASSWORD` | key password |
+
+Publish a version with:
+
+```bash
+git tag v1.1
+git push origin v1.1
+```
 
 ## How it works
 
@@ -76,30 +143,47 @@ The app remembers the last printer and connects to it at the next start.
 | Raster data | 1 bit per dot, MSB first, black = 1 |
 | Feed | `0A 0A 0A 0A` |
 
-Grayscale uses `(R*38 + G*75 + B*15) >> 7`. The dithering is Floyd–Steinberg,
-applied column by column like the official app. Data is sent in blocks of
-500 bytes over RFCOMM, service UUID `00001101-0000-1000-8000-00805F9B34FB`.
+Grayscale uses `(R*38 + G*75 + B*15) >> 7`. The default dithering is
+Floyd–Steinberg, applied column by column like the official app. Data is sent
+in blocks of 500 bytes over RFCOMM, service UUID
+`00001101-0000-1000-8000-00805F9B34FB`.
 
-Status query: `1E 47 03`. Serial number: `1D 67 39`.
+Status query: `1E 47 03`. Paper: `1D 67 53`. Serial number: `1D 67 39`.
 
 ## Project layout
 
 ```
 app/src/main/java/dev/wayprint/client/
-  MainActivity.kt
-  PrintViewModel.kt              Bluetooth, image, state
-  print/PrinterProtocol.kt       dithering and raster encoding
-  print/PrinterConnection.kt     RFCOMM socket
-  ui/HomeScreen.kt               Compose UI
-  ui/theme/Theme.kt              Material 3 Expressive + Material You
+  MainActivity.kt                share intents, installer
+  PrintViewModel.kt              Bluetooth, printing, updates
+  print/PrinterProtocol.kt       dithering, adjustments, raster
+  print/PrinterConnection.kt     RFCOMM (SPP)
+  print/BlePrinterConnection.kt  Bluetooth LE fallback
+  print/PdfDocument.kt           PDF page rendering
+  print/TextRenderer.kt          formatted text to bitmap
+  print/PrinterStatus.kt         status decoding
+  data/HistoryStore.kt           last prints
+  data/SettingsStore.kt          presets, AI settings
+  net/UpdateChecker.kt           GitHub releases
+  net/AiClient.kt                OpenAI-compatible client
+  ui/HomeScreen.kt               main screen
+  ui/Sheets.kt                   settings, image, history, text
+  ui/theme/Theme.kt              Material 3 Expressive, Material You
 ```
+
+## Privacy
+
+- Images, PDFs and text stay on the phone. They are sent only to the printer.
+- Network access is used for the GitHub update check and, if you configure it,
+  for your AI endpoint.
+- The AI key is stored in private app preferences, not in the source code.
 
 ## Limits
 
-- Bluetooth Classic (SPP) only. The official app also contains BLE code, but
-  these printers expose the serial profile.
-- Documents and A4 PDFs are out of scope. This client prints images.
-- The A4 setting uses the full 1664-dot width of the print head.
+- Bluetooth Classic is the main transport. The BLE fallback uses the service
+  identifiers found in the official app and may not work on every model.
+- Documents must be PDF. Office files and web pages are not supported.
+- A4 uses the full 1664-dot width of the print head.
 
 ## Disclaimer
 

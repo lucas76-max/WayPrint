@@ -1,4 +1,128 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">WayPrint</string>
+    <string name="tagline">Print with your WalkPrint printer</string>
+
+    <string name="printer">Printer</string>
+    <string name="no_printer">No printer connected</string>
+    <string name="connecting">Connecting…</string>
+    <string name="searching_devices">Looking for nearby devices</string>
+    <string name="connected">Connected</string>
+    <string name="searching_bt">Searching for Bluetooth printers…</string>
+    <string name="opening_port">Opening the serial port…</string>
+    <string name="search_printer">Search for printer</string>
+    <string name="stop_searching">Stop searching</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="pair_hint">Turn the printer on and put it in pairing mode. The first connection may ask for the PIN 0000.</string>
+    <string name="paired">Paired</string>
+
+    <string name="status_offline">Offline</string>
+    <string name="status_searching">Searching</string>
+    <string name="status_connecting">Connecting</string>
+    <string name="status_ready">Ready</string>
+    <string name="status_printing">Printing</string>
+
+    <string name="image">Image</string>
+    <string name="choose">Choose</string>
+    <string name="change">Change</string>
+    <string name="no_image">No image selected</string>
+    <string name="preparing_preview">Preparing preview…</string>
+    <string name="paper_width">Paper width</string>
+    <string name="density_summary_one">Density %1$d  ·  %2$d copy</string>
+    <string name="density_summary_many">Density %1$d  ·  %2$d copies</string>
+    <string name="adjust">Adjust</string>
+    <string name="print">Print</string>
+    <string name="printing">Sending to printer…</string>
+    <string name="print_test">Print test page</string>
+    <string name="image_received">Image received</string>
+    <string name="document_received">PDF received</string>
+    <string name="pdf_pages">PDF · %1$d page(s)</string>
+    <string name="page_progress">Page %1$d / %2$d</string>
+
+    <string name="text">Text</string>
+    <string name="text_hint">Type your text…</string>
+    <string name="bold">Bold</string>
+    <string name="italic">Italic</string>
+    <string name="align_left">Left</string>
+    <string name="align_center">Center</string>
+    <string name="align_right">Right</string>
+    <string name="font">Font</string>
+    <string name="font_sans">Sans</string>
+    <string name="font_serif">Serif</string>
+    <string name="font_mono">Mono</string>
+    <string name="size">Size</string>
+    <string name="improve_ai">Improve with AI</string>
+    <string name="ai_busy">Asking the AI…</string>
+    <string name="print_text">Print text</string>
+
+    <string name="settings">Print settings</string>
+    <string name="density">Density</string>
+    <string name="density_hint">Higher values print darker. Start around 15.</string>
+    <string name="copies">Copies</string>
+    <string name="ai_section">AI (optional)</string>
+    <string name="ai_base">Base URL</string>
+    <string name="ai_key">API key</string>
+    <string name="ai_model">Model</string>
+    <string name="ai_hint">Any OpenAI-compatible endpoint. The key stays on this phone.</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="history">History</string>
+    <string name="no_history">No prints yet.</string>
+    <string name="reprint">Reprint</string>
+    <string name="clear_history">Clear</string>
+
+    <string name="image_adjust">Image adjustments</string>
+    <string name="rotation">Rotation</string>
+    <string name="brightness">Brightness</string>
+    <string name="contrast">Contrast</string>
+    <string name="invert">Invert colours</string>
+    <string name="threshold">Threshold mode</string>
+    <string name="threshold_hint">A fixed threshold replaces dithering. Good for text and logos.</string>
+    <string name="reset">Reset</string>
+
+    <string name="battery">Battery</string>
+    <string name="paper">Paper</string>
+    <string name="temperature">Temperature</string>
+    <string name="temperature_ok">Normal</string>
+    <string name="serial">Serial</string>
+    <string name="paper_ok">OK</string>
+    <string name="paper_out">Empty</string>
+    <string name="errors_none">No error</string>
+    <string name="cover_open">Cover open</string>
+    <string name="too_hot">Too hot</string>
+    <string name="no_paper">No paper</string>
+    <string name="refresh">Refresh</string>
+    <string name="transport">Transport</string>
+    <string name="transport_spp">Bluetooth Classic (SPP)</string>
+    <string name="transport_ble">Bluetooth LE</string>
+
+    <string name="update_available">Version %1$s is available</string>
+    <string name="download">Download</string>
+    <string name="later">Later</string>
+    <string name="downloading">Downloading… %1$d%%</string>
+    <string name="install">Install</string>
+
+    <string name="permission_required">Bluetooth permission is required to find the printer</string>
+    <string name="no_adapter">This device has no Bluetooth adapter</string>
+    <string name="bt_off">Turn Bluetooth on, then search again</string>
+    <string name="discovery_failed">Cannot start discovery: %1$s</string>
+    <string name="connect_failed">Connection failed: %1$s</string>
+    <string name="connect_first">Connect a printer first</string>
+    <string name="image_unreadable">Cannot read this image</string>
+    <string name="pdf_unreadable">Cannot open this PDF</string>
+    <string name="print_failed">Print failed: %1$s</string>
+    <string name="sent_bytes">Sent %1$d bytes to %2$s</string>
+    <string name="all_pages_sent">Sent %1$d pages to %2$s</string>
+    <string name="ai_error">AI error: %1$s</string>
+    <string name="ai_not_configured">Add an AI key in Settings first</string>
+    <string name="download_failed">Download failed: %1$s</string>
+    <string name="install_failed">Cannot open the installer: %1$s</string>
+    <string name="no_installer">No app can install this APK</string>
+    <string name="open_pdf">Open a PDF</string>
+    <string name="open_image">Open an image</string>
+    <string name="more">More</string>
+    <string name="document">Document</string>
+    <string name="threshold_value">Threshold %1$d</string>
+    <string name="no_pdf_app">No app can open this file</string>
 </resources>

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WayPrint</string>
+    <string name="tagline">Imprimez avec votre imprimante WalkPrint</string>
+
+    <string name="printer">Imprimante</string>
+    <string name="no_printer">Aucune imprimante connectée</string>
+    <string name="connecting">Connexion…</string>
+    <string name="searching_devices">Recherche des appareils proches</string>
+    <string name="connected">Connectée</string>
+    <string name="searching_bt">Recherche des imprimantes Bluetooth…</string>
+    <string name="opening_port">Ouverture du port série…</string>
+    <string name="search_printer">Chercher l\'imprimante</string>
+    <string name="stop_searching">Arrêter la recherche</string>
+    <string name="disconnect">Déconnecter</string>
+    <string name="pair_hint">Allumez l\'imprimante et mettez-la en mode appairage. La première connexion peut demander le code 0000.</string>
+    <string name="paired">Appairée</string>
+
+    <string name="status_offline">Hors ligne</string>
+    <string name="status_searching">Recherche</string>
+    <string name="status_connecting">Connexion</string>
+    <string name="status_ready">Prête</string>
+    <string name="status_printing">Impression</string>
+
+    <string name="image">Image</string>
+    <string name="choose">Choisir</string>
+    <string name="change">Changer</string>
+    <string name="no_image">Aucune image choisie</string>
+    <string name="preparing_preview">Préparation de l\'aperçu…</string>
+    <string name="paper_width">Largeur du papier</string>
+    <string name="density_summary_one">Densité %1$d  ·  %2$d copie</string>
+    <string name="density_summary_many">Densité %1$d  ·  %2$d copies</string>
+    <string name="adjust">Régler</string>
+    <string name="print">Imprimer</string>
+    <string name="printing">Envoi à l\'imprimante…</string>
+    <string name="print_test">Imprimer une page de test</string>
+    <string name="image_received">Image reçue</string>
+    <string name="document_received">PDF reçu</string>
+    <string name="pdf_pages">PDF · %1$d page(s)</string>
+    <string name="page_progress">Page %1$d / %2$d</string>
+
+    <string name="text">Texte</string>
+    <string name="text_hint">Écrivez votre texte…</string>
+    <string name="bold">Gras</string>
+    <string name="italic">Italique</string>
+    <string name="align_left">Gauche</string>
+    <string name="align_center">Centré</string>
+    <string name="align_right">Droite</string>
+    <string name="font">Police</string>
+    <string name="font_sans">Sans</string>
+    <string name="font_serif">Serif</string>
+    <string name="font_mono">Mono</string>
+    <string name="size">Taille</string>
+    <string name="improve_ai">Améliorer avec l\'IA</string>
+    <string name="ai_busy">Question à l\'IA…</string>
+    <string name="print_text">Imprimer le texte</string>
+
+    <string name="settings">Réglages d\'impression</string>
+    <string name="density">Densité</string>
+    <string name="density_hint">Une valeur plus haute imprime plus foncé. Commencez vers 15.</string>
+    <string name="copies">Copies</string>
+    <string name="ai_section">IA (facultatif)</string>
+    <string name="ai_base">URL de base</string>
+    <string name="ai_key">Clé API</string>
+    <string name="ai_model">Modèle</string>
+    <string name="ai_hint">Tout service compatible OpenAI. La clé reste sur ce téléphone.</string>
+    <string name="save">Enregistrer</string>
+    <string name="cancel">Annuler</string>
+
+    <string name="history">Historique</string>
+    <string name="no_history">Aucune impression pour le moment.</string>
+    <string name="reprint">Réimprimer</string>
+    <string name="clear_history">Vider</string>
+
+    <string name="image_adjust">Réglages de l\'image</string>
+    <string name="rotation">Rotation</string>
+    <string name="brightness">Luminosité</string>
+    <string name="contrast">Contraste</string>
+    <string name="invert">Inverser les couleurs</string>
+    <string name="threshold">Mode seuil</string>
+    <string name="threshold_hint">Un seuil fixe remplace le tramage. Bon pour le texte et les logos.</string>
+    <string name="reset">Réinitialiser</string>
+
+    <string name="battery">Batterie</string>
+    <string name="paper">Papier</string>
+    <string name="temperature">Température</string>
+    <string name="temperature_ok">Normale</string>
+    <string name="serial">Numéro de série</string>
+    <string name="paper_ok">OK</string>
+    <string name="paper_out">Vide</string>
+    <string name="errors_none">Aucune erreur</string>
+    <string name="cover_open">Capot ouvert</string>
+    <string name="too_hot">Surchauffe</string>
+    <string name="no_paper">Papier absent</string>
+    <string name="refresh">Actualiser</string>
+    <string name="transport">Liaison</string>
+    <string name="transport_spp">Bluetooth Classic (SPP)</string>
+    <string name="transport_ble">Bluetooth LE</string>
+
+    <string name="update_available">La version %1$s est disponible</string>
+    <string name="download">Télécharger</string>
+    <string name="later">Plus tard</string>
+    <string name="downloading">Téléchargement… %1$d%%</string>
+    <string name="install">Installer</string>
+
+    <string name="permission_required">La permission Bluetooth est nécessaire pour chercher l\'imprimante</string>
+    <string name="no_adapter">Cet appareil n\'a pas de Bluetooth</string>
+    <string name="bt_off">Activez le Bluetooth, puis relancez la recherche</string>
+    <string name="discovery_failed">Recherche impossible : %1$s</string>
+    <string name="connect_failed">Connexion impossible : %1$s</string>
+    <string name="connect_first">Connectez d\'abord une imprimante</string>
+    <string name="image_unreadable">Impossible de lire cette image</string>
+    <string name="pdf_unreadable">Impossible d\'ouvrir ce PDF</string>
+    <string name="print_failed">Impression impossible : %1$s</string>
+    <string name="sent_bytes">%1$d octets envoyés à %2$s</string>
+    <string name="all_pages_sent">%1$d pages envoyées à %2$s</string>
+    <string name="ai_error">Erreur IA : %1$s</string>
+    <string name="ai_not_configured">Ajoutez une clé IA dans les réglages</string>
+    <string name="download_failed">Téléchargement impossible : %1$s</string>
+    <string name="install_failed">Installation impossible : %1$s</string>
+    <string name="no_installer">Aucune app ne peut installer cet APK</string>
+    <string name="open_pdf">Ouvrir un PDF</string>
+    <string name="open_image">Ouvrir une image</string>
+    <string name="more">Plus</string>
+    <string name="document">Document</string>
+    <string name="threshold_value">Seuil %1$d</string>
+    <string name="no_pdf_app">Aucune app ne peut ouvrir ce fichier</string>
+</resources>
