@@ -32,6 +32,48 @@ included.
 - **In-app updates**: a banner at the bottom offers each new GitHub release,
   downloads the APK in the app and opens the system installer.
 
+## Linux desktop app
+
+The `desktop/` folder is a Linux client built with Compose Multiplatform. It
+uses the same raster protocol, paper widths, image adjustments and text
+options as the Android app. It has no update banner, no AI helper and no
+print history.
+
+### Requirements
+
+- Linux with BlueZ (`bluetoothctl`)
+- JDK 21
+
+### Run
+
+```bash
+cd desktop
+gradle run
+```
+
+### Build a Linux package
+
+```bash
+cd desktop
+gradle createDistributable
+gradle packageDeb
+```
+
+`createDistributable` writes an application image to
+`desktop/build/compose/binaries/main/app/wayprint`. `packageDeb` writes a
+`.deb` to `desktop/build/compose/binaries/main/deb`.
+
+The desktop app pairs the printer with `bluetoothctl` and opens an RFCOMM
+socket directly through `libc`, so it needs no root access and no `rfcomm`
+device.
+
+Headless protocol check:
+
+```bash
+cd desktop
+gradle run --args="--selftest"
+```
+
 ## Install
 
 Download the APK from [Releases](https://github.com/lucas76-max/WayPrint/releases)
@@ -169,6 +211,14 @@ app/src/main/java/dev/wayprint/client/
   ui/HomeScreen.kt               main screen
   ui/Sheets.kt                   settings, image, history, text
   ui/theme/Theme.kt              Material 3 Expressive, Material You
+
+desktop/src/main/kotlin/dev/wayprint/desktop/
+  Main.kt                        entry point, --selftest switch
+  Controller.kt                  state, printing, status
+  ImageEngine.kt                 dithering, raster, text, PDF
+  Bluetooth.kt                   scan, pairing, RFCOMM socket
+  Ui.kt                          window layout
+  SelfTest.kt                    headless checks
 ```
 
 ## Privacy

@@ -9,6 +9,7 @@ captures/
 .externalNativeBuild/
 .cxx/
 tools/
+dist/
 keystore.properties
 *.jks
 *.keystore
